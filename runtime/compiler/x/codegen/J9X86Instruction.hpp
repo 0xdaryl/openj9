@@ -57,7 +57,7 @@ public:
     TR::UnresolvedDataSnippet *setUnresolvedSnippet(TR::UnresolvedDataSnippet *us) { return (_unresolvedSnippet = us); }
 
     virtual TR::Snippet *getSnippetForGC();
-    virtual void assignRegisters(TR_RegisterKinds kindsToBeAssigned);
+    virtual void assignRegisters();
     virtual uint8_t *generateBinaryEncoding();
 };
 

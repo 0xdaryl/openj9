@@ -59,14 +59,13 @@ TR::Snippet *TR::X86MemImmSnippetInstruction::getSnippetForGC()
     return getMemoryReference()->getUnresolvedDataSnippet();
 }
 
-void TR::X86MemImmSnippetInstruction::assignRegisters(TR_RegisterKinds kindsToBeAssigned)
+void TR::X86MemImmSnippetInstruction::assignRegisters()
 {
-    TR::X86MemImmInstruction::assignRegisters(kindsToBeAssigned);
-    if (kindsToBeAssigned & TR_FPR_Mask) {
+    TR::X86MemImmInstruction::assignRegisters();
+    if (cg()->getRegisterKindsToAssign() & TR_FPR_Mask) {
         TR::UnresolvedDataSnippet *snippet = getMemoryReference()->getUnresolvedDataSnippet();
         if (snippet) {
-            if (kindsToBeAssigned & TR_FPR_Mask)
-                snippet->setHasLiveXMMRegisters((cg()->machine()->fpGetNumberOfLiveXMMRs() > 0) ? true : false);
+            snippet->setHasLiveXMMRegisters((cg()->machine()->fpGetNumberOfLiveXMMRs() > 0) ? true : false);
         }
     }
 }
