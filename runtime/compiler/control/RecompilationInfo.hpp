@@ -263,7 +263,7 @@ public:
         // If the flag ProfilingDisabled (below) is set we should never set this flag.
         UseProfiling = 0x00000001,
 
-        CanBeCalledInSinglePrecisionMode = 0x00000002,
+        // AVAILABLE = 0x00000002,
 
         // This flag disables any future profiling of this method.
         // Normally we set this when we know that profiling is going to have

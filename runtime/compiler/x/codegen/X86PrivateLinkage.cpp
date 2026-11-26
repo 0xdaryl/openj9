@@ -1937,12 +1937,8 @@ TR::Instruction *J9::X86::PrivateLinkage::buildVFTCall(TR::X86CallSite &site, TR
     TR::Register *targetAddressReg, TR::MemoryReference *targetAddressMemref)
 {
     TR::Node *callNode = site.getCallNode();
-    if (cg()->enableSinglePrecisionMethods() && comp()->getJittedMethodSymbol()->usesSinglePrecisionMode()) {
-        auto cds = cg()->findOrCreate2ByteConstant(callNode, DOUBLE_PRECISION_ROUND_TO_NEAREST);
-        Inst_Mem(OP::LDCWMem, callNode, MRef_const(cds, cg()), cg());
-    }
-
     TR::Instruction *callInstr;
+
     if (dispatchOp.sourceIsMemRef()) {
         TR_ASSERT(targetAddressMemref, "Call via memory requires memref");
         // Fix the displacement at 4 bytes so j2iVirtual can decode it if necessary
@@ -2015,11 +2011,6 @@ TR::Instruction *J9::X86::PrivateLinkage::buildVFTCall(TR::X86CallSite &site, TR
 
     TR_ASSERT_FATAL(!site.getSymbolReference()->isUnresolved() || site.getMethodSymbol()->isInterface(),
         "buildVFTCall: unresolved virtual site");
-
-    if (cg()->enableSinglePrecisionMethods() && comp()->getJittedMethodSymbol()->usesSinglePrecisionMode()) {
-        auto cds = cg()->findOrCreate2ByteConstant(callNode, SINGLE_PRECISION_ROUND_TO_NEAREST);
-        Inst_Mem(OP::LDCWMem, callNode, MRef_const(cds, cg()), cg());
-    }
 
     return callInstr;
 }

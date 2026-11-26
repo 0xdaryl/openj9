@@ -254,17 +254,15 @@ void J9::X86::CodeGenerator::beginInstructionSelection()
         if (comp->target().is64Bit()) {
             // A copy of the first two bytes of the method, in case we need to un-patch them
             //
-            new (self()->trHeapMemory()) TR::X86ImmInstruction(cursor, OP::DWImm2, 0xcccc, self());
+            Inst_Imm(cursor, OP::DWImm2, 0xcccc, self());
         }
     } else if (methodSymbol->isJNI()) {
         intptr_t methodAddress = (intptr_t)methodSymbol->getResolvedMethod()->startAddressForJNIMethod(comp);
 
         if (comp->target().is64Bit())
-            new (self()->trHeapMemory())
-                TR::AMD64Imm64Instruction((TR::Instruction *)NULL, OP::DQImm64, methodAddress, self());
+            Inst_Imm64(NULL, OP::DQImm64, methodAddress, self());
         else
-            new (self()->trHeapMemory())
-                TR::X86ImmInstruction((TR::Instruction *)NULL, OP::DDImm4, methodAddress, self());
+            Inst_Imm(NULL, OP::DDImm4, methodAddress, self());
     }
 
     if (methodSymbol->getLinkageConvention() == TR_Private && !_returnTypeInfoInstruction) {
@@ -272,8 +270,7 @@ void J9::X86::CodeGenerator::beginInstructionSelection()
         if (self()->getAppendInstruction())
             _returnTypeInfoInstruction = Inst_Imm(OP::DDImm4, startNode, 0, self());
         else
-            _returnTypeInfoInstruction
-                = new (self()->trHeapMemory()) TR::X86ImmInstruction((TR::Instruction *)NULL, OP::DDImm4, 0, self());
+            _returnTypeInfoInstruction = Inst_Imm(NULL, OP::DDImm4, 0, self());
     }
 
     if (methodSymbol->getLinkageConvention() == TR_System && !_returnTypeInfoInstruction) {
@@ -281,8 +278,7 @@ void J9::X86::CodeGenerator::beginInstructionSelection()
         if (self()->getAppendInstruction())
             _returnTypeInfoInstruction = Inst_Imm(OP::DDImm4, startNode, 0, self());
         else
-            _returnTypeInfoInstruction
-                = new (self()->trHeapMemory()) TR::X86ImmInstruction((TR::Instruction *)NULL, OP::DDImm4, 0, self());
+            _returnTypeInfoInstruction = Inst_Imm(NULL, OP::DDImm4, 0, self());
     }
 
     TR::RegisterDependencyConditions *deps = RegDeps((uint8_t)0, (uint8_t)1, self());
@@ -295,14 +291,7 @@ void J9::X86::CodeGenerator::beginInstructionSelection()
     if (self()->getAppendInstruction())
         Inst(OP::proc, startNode, deps, self());
     else
-        new (self()->trHeapMemory()) TR::Instruction(deps, OP::proc, (TR::Instruction *)NULL, self());
-
-    // Set the default FPCW to single precision mode if we are allowed to.
-    //
-    if (self()->enableSinglePrecisionMethods() && comp->getJittedMethodSymbol()->usesSinglePrecisionMode()) {
-        auto cds = self()->findOrCreate2ByteConstant(startNode, SINGLE_PRECISION_ROUND_TO_NEAREST);
-        Inst_Mem(OP::LDCWMem, startNode, MRef_const(cds, self()), self());
-    }
+        Inst(deps, OP::proc, (TR::Instruction *)NULL, self());
 }
 
 void J9::X86::CodeGenerator::endInstructionSelection()
@@ -313,17 +302,6 @@ void J9::X86::CodeGenerator::endInstructionSelection()
 
         // Note: this will get clobbered again in code generation on AMD64
         _returnTypeInfoInstruction->setSourceImmediate(returnInfo);
-    }
-
-    // Reset the FPCW in the dummy finally block.
-    //
-    if (self()->enableSinglePrecisionMethods() && comp->getJittedMethodSymbol()->usesSinglePrecisionMode()) {
-        TR_ASSERT(self()->getLastCatchAppendInstruction(),
-            "endInstructionSelection() ==> Could not find the dummy finally block!\n");
-
-        auto cds = self()->findOrCreate2ByteConstant(self()->getLastCatchAppendInstruction()->getNode(),
-            DOUBLE_PRECISION_ROUND_TO_NEAREST);
-        Inst_Mem(self()->getLastCatchAppendInstruction(), OP::LDCWMem, MRef_const(cds, self()), self());
     }
 }
 

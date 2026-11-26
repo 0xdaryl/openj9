@@ -589,15 +589,9 @@ TR::Register *J9::X86::TreeEvaluator::fpConvertToLong(TR::Node *node, TR::Symbol
         if (cg->comp()->target().cpu.supportsFeature(OMR_FEATURE_X86_SSE3)) {
             Inst_Mem(OP::FLSTTPMem, node, convertedLongMR, cg);
         } else {
-            int16_t fpcw = comp->getJittedMethodSymbol()->usesSinglePrecisionMode() ? SINGLE_PRECISION_ROUND_TO_ZERO
-                                                                                    : DOUBLE_PRECISION_ROUND_TO_ZERO;
-            Inst_Mem(OP::LDCWMem, node, MRef_const(cg->findOrCreate2ByteConstant(node, fpcw), cg), cg);
+            Inst_Mem(OP::LDCWMem, node, MRef_const(cg->findOrCreate2ByteConstant(node, DOUBLE_PRECISION_ROUND_TO_ZERO), cg), cg);
             Inst_Mem(OP::FLSTPMem, node, convertedLongMR, cg);
-
-            fpcw = comp->getJittedMethodSymbol()->usesSinglePrecisionMode() ? SINGLE_PRECISION_ROUND_TO_NEAREST
-                                                                            : DOUBLE_PRECISION_ROUND_TO_NEAREST;
-
-            Inst_Mem(OP::LDCWMem, node, MRef_const(cg->findOrCreate2ByteConstant(node, fpcw), cg), cg);
+            Inst_Mem(OP::LDCWMem, node, MRef_const(cg->findOrCreate2ByteConstant(node, DOUBLE_PRECISION_ROUND_TO_NEAREST), cg), cg);
         }
 
         // WARNING:
@@ -12699,12 +12693,8 @@ void VMgenerateCatchBlockBBStartPrologue(TR::Node *node, TR::Instruction *fenceI
 {
     TR::Compilation *comp = cg->comp();
     TR_J9VMBase *fej9 = (TR_J9VMBase *)(cg->fe());
-
-    if (comp->getJittedMethodSymbol()->usesSinglePrecisionMode() && cg->enableSinglePrecisionMethods()) {
-        cg->setLastCatchAppendInstruction(fenceInstruction);
-    }
-
     TR::Block *block = node->getBlock();
+
     if (fej9->shouldPerformEDO(block, comp)) {
         TR_ASSERT_FATAL(cg->comp()->getRecompilationInfo(), "Recompilation info should be available");
 
